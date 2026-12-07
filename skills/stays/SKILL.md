@@ -35,12 +35,12 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 ## Tools (exact MCP surface)
 
 ### `search_stays` — the breadth tool
-- `location` (string, required): place name (`"Split, HR"`) or `lat,lng`.
+- `location` (string, required): a destination, a city or area (`"Split, HR"`). To look up one property, use `get_listing` or `get_price`.
 - `checkIn` / `checkOut` (date, `YYYY-MM-DD`): required together, not in the past.
 - `adults` / `children` / `childAges[]` / `rooms` — `childAges[]` length must equal `children`.
 - `platforms[]`: `airbnb` | `booking` | `vrbo` | `google` — drives fan-out. **Restrict this** when the user only cares about one site; each extra platform costs more.
 - `propertyType[]`, `amenities[]`, `minBedrooms`, `priceMin`, `priceMax`, `minGuestRating`.
-- `limit` (1–40), `cursor`, `sort` (`recommended` | `price_asc` | `price_desc` | `rating_desc`), `currency`.
+- `limit` (1–40 per platform, one page per call; no `cursor`), `sort` (`recommended` | `price_asc` | `price_desc` | `rating_desc`), `currency`.
 - Returns results merged into one schema. Keep `limit` tight — results are the main cost driver. Carry `platform` + `platformListingId` from results into every follow-up tool.
 
 ### `get_price` — one real quote
@@ -65,8 +65,8 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 
 ### `get_reviews`
 - `platform` (enum, required), `listingId` | `url` (one required).
-- `limit` (1–100), `cursor`, `language` (ISO-639-1), `minRating`, `sort` (`recent` | `rating_desc` | `rating_asc`).
-- **Native rating scales are preserved**: Airbnb, Vrbo and TripAdvisor use 5; Booking.com, Expedia and Hotels.com use 10. Never compare a 9 with a 4.5 — state the scale when you quote a rating.
+- `limit` (1–100, one page per call; no `cursor`), `language` (ISO-639-1), `minRating`, `sort` (`recent` | `rating_desc` | `rating_asc`).
+- **Native rating scales are preserved**: Airbnb, Vrbo and Google Hotels use 5; Booking.com uses 10. Reviews are available for Airbnb, Booking.com and Vrbo. Never compare a 9 with a 4.5; state the scale when you quote a rating.
 
 ### `get_job` — polling, always free
 - `jobId` (string, required).

@@ -267,14 +267,14 @@ Discover properties across platforms by location, dates, occupancy and filters, 
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `location` | string | yes | Place name (`Split, HR`) or `lat,lng` |
+| `location` | string | yes | A destination: a city or area (`Split, HR`). To look up one property, use `get_listing` or `get_price` |
 | `checkIn` / `checkOut` | date | no | `YYYY-MM-DD`; required together; not in the past |
 | `adults` / `children` / `childAges[]` / `rooms` | integer | no | `childAges[]` length must equal `children` |
-| `propertyType[]` | enum[] | no | `hotel` \| `apartment` \| `house` \| `villa` \| `cottage` \| `other` |
-| `amenities[]` | enum[] | no | Canonical amenity taxonomy |
-| `minBedrooms` / `priceMin` / `priceMax` / `minGuestRating` | number | no | Filters applied post-normalization |
+| `propertyType[]` | enum[] | no | `hotel` \| `apartment` \| `house` \| `villa` \| `cottage` \| `other`. Not applied on Airbnb search |
+| `amenities[]` | enum[] | no | Canonical amenity taxonomy. On Airbnb it is matched against the listing name only, so most Airbnb rows are dropped |
+| `minBedrooms` / `priceMin` / `priceMax` / `minGuestRating` | number | no | `priceMin` / `priceMax` filter the nightly price. `minGuestRating` is checked against each platform's own rating scale. Some filters are passed to the platform rather than re-checked |
 | `platforms[]` | enum[] | no | `airbnb` \| `booking` \| `vrbo` \| `google`; drives fan-out |
-| `limit` / `cursor` / `sort` / `currency` | mixed | no | `limit` 1-40; `sort` = `recommended` \| `price_asc` \| `price_desc` \| `rating_desc` |
+| `limit` / `sort` / `currency` | mixed | no | `limit` 1-40 per platform, one page per call (a `cursor` is refused); `sort` = `recommended` \| `price_asc` \| `price_desc` \| `rating_desc` |
 
 Response (trimmed):
 
@@ -300,7 +300,7 @@ Response (trimmed):
   "meta": {
     "platforms": ["airbnb", "booking"],
     "cached": false, "partial": false, "currency": "USD",
-    "pagination": { "limit": 20, "cursor": null, "nextCursor": "eyJ…", "hasMore": true },
+    "pagination": { "limit": 20, "cursor": null, "nextCursor": null, "hasMore": false },
     "platformResults": [
       { "platform": "airbnb", "status": "ok", "cached": false, "count": 18 },
       { "platform": "booking", "status": "ok", "cached": true, "count": 20 }
@@ -345,7 +345,7 @@ Full normalized detail for one listing: amenities on a canonical taxonomy, photo
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` \| `google` |
+| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` (not `google`: listing detail is not available for Google Hotels) |
 | `id` | string | yes | Platform-native listing id, verbatim from the source |
 | `checkIn` / `checkOut` | date | no | Presence embeds a best-effort live price |
 | `adults` / `children` / `childAges[]` / `currency` | mixed | no | Only used with dates |
@@ -425,8 +425,8 @@ Response (trimmed):
     "min": 2122,
     "median": 2151,
     "offers": [
-      { "ota": "booking.com", "totalPrice": 2122, "currency": "EUR", "url": "https://…" },
-      { "ota": "expedia", "totalPrice": 2180, "currency": "EUR", "url": "https://…" }
+      { "ota": "Booking.com", "totalPrice": 2122, "currency": "EUR", "url": "https://www.google.com/travel/clk?…" },
+      { "ota": "Expedia.com", "totalPrice": 2180, "currency": "EUR", "url": "https://www.google.com/travel/clk?…" }
     ]
   },
   "meta": { "platforms": ["google"], "cached": false, "partial": false, "warnings": [] }
@@ -435,13 +435,13 @@ Response (trimmed):
 
 ### 6. `get_reviews`
 
-Normalized, paginated reviews for one listing on one platform. **Native rating scales are preserved and echoed alongside each rating** (Airbnb, Vrbo and TripAdvisor use 5; Booking.com, Expedia and Hotels.com use 10) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
+Normalized reviews for one listing on one platform (Airbnb, Booking.com or Vrbo), one page per call up to `limit`. **Native rating scales are preserved and echoed alongside each rating** (Airbnb and Vrbo use 5; Booking.com uses 10) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `platform` | enum | yes | Platform enum |
 | `listingId` / `url` | string | one of | Listing id on that platform, or a full listing URL |
-| `limit` / `cursor` | mixed | no | `limit` 1-100; opaque base64 cursor |
+| `limit` | integer | no | 1-100; one page per call (a `cursor` is refused) |
 | `language` / `minRating` / `sort` | mixed | no | ISO-639-1 filter; `sort` = `recent` \| `rating_desc` \| `rating_asc` |
 
 Response (trimmed):
@@ -463,7 +463,7 @@ Response (trimmed):
   ],
   "meta": {
     "platforms": ["booking"], "cached": false, "partial": false,
-    "pagination": { "limit": 20, "cursor": null, "nextCursor": "eyJ…", "hasMore": true },
+    "pagination": { "limit": 20, "cursor": null, "nextCursor": null, "hasMore": false },
     "warnings": []
   }
 }
@@ -471,7 +471,7 @@ Response (trimmed):
 
 ### 7. `get_job`
 
-Poll a long-running scrape that was returned as an async job. When a request is projected to run longer than roughly 8 seconds it returns a job handle; the agent calls `get_job` until `status` is `completed` or `failed`. **Polling always costs 0 credits** - the underlying work is billed once, on successful completion.
+Poll a long-running scrape that was returned as an async job. A live call that needs fresh data returns a job handle (cached answers come back immediately); the agent calls `get_job` until `status` is `completed` or `failed`. **Polling always costs 0 credits** - the underlying work is billed once, on successful completion.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -510,13 +510,13 @@ Every call returns the same unified `{ data, meta }` envelope, whether the prope
 | Identity | `id`, `platform`, `platformListingId`, canonical listing `url` |
 | Core facts | property type, bedrooms, bathrooms, max occupancy, geo (`lat`/`lng`/city/country) |
 | Ratings | `guestRating` with an explicit `ratingScale` (5 or 10, never silently rescaled), `reviewCount`, `starRating` |
-| Amenities | Canonical taxonomy across all four platforms (`pool`, `kitchen`, `air_conditioning`, `wifi`, ...) |
-| Price | `nightlyPrice`, `totalPrice`, `nights`, `currency`, and a `fees` breakdown (cleaning, service, taxes) |
+| Amenities | Canonical taxonomy (`pool`, `kitchen`, `air_conditioning`, `wifi`, ...) on every platform that lists amenities; Airbnb and Vrbo search results may not include them (use `get_listing`) |
+| Price | `nightlyPrice`, `totalPrice`, `nights`, `currency`, and `fees` (Booking.com tax amounts where Booking states them; cleaning and service are not available today) |
 | Cross-platform compare | Per-site `offers[]` plus StayingAPI-computed `min` and `median` |
 | Availability | Day-by-day `available`, `minNights`, `checkIn`, `checkOut`, `bookable` |
 | Reviews | Rating on its native scale, title, text, author, date, trip type, language, owner response, liked/disliked |
-| Host & media | Host name, superhost flag, full-resolution photo URLs |
-| Call metadata | `requestId`, per-platform status, cache flags, pagination cursor, warnings |
+| Host & media | Host name and superhost flag from `get_listing` (search results may not include the host), full-resolution photo URLs |
+| Call metadata | `requestId`, per-platform status, cache flags, pagination block (one page per call), warnings |
 
 **Coverage:** Booking.com, Airbnb, Vrbo and Google Hotels - hotels and short-term rentals in the same schema, so one integration covers both halves of the accommodation map.
 
@@ -686,10 +686,10 @@ A single-platform API gives you one source's view, so cross-platform questions (
 Connect this MCP server to your assistant, then ask in plain language: "compare this hotel's price for 13-20 July across booking sites". The model calls `compare_prices` with the property name and your dates. It comes back with each site's total in your chosen currency plus StayingAPI-computed `min` and `median` fields, so the assistant can tell you not just the cheapest offer but how far below typical it sits. For short-term rentals where the same physical property is listed on several sites under different names, the usual flow is `search_stays` to find candidates, then `get_price` per platform for an exact quote at your dates and occupancy. Add the auto-invoke rule from [Quick Install](#quick-install) and your assistant will reach for these tools on its own whenever you mention a stay.
 
 **Can an AI agent search vacation rentals and short-term rentals, not just hotels?**
-Yes, and that is deliberate - it is why this is a hotel **and** vacation rental MCP. Hotels arrive via Google Hotels and Booking.com; short-term rentals via Airbnb and Vrbo. Crucially they come back in the **same object shape**: a city-centre hotel room and a rural holiday villa both return property type, bedrooms, bathrooms, max occupancy, a canonical amenities list, a guest rating with its explicit scale, and a price with a fee breakdown. So an agent can answer "what sleeps 4 with a pool near Split, hotel or apartment, whichever is cheaper" in one pass, instead of you running two integrations and reconciling them. `search_stays` accepts a `platforms[]` filter and a `propertyType[]` filter, so you can narrow to just rentals, just hotels, or let both compete.
+Yes, and that is deliberate - it is why this is a hotel **and** vacation rental MCP. Hotels arrive via Google Hotels and Booking.com; short-term rentals via Airbnb and Vrbo. Crucially they come back in the **same object shape**: a city-centre hotel room and a rural holiday villa both return property type, bedrooms, bathrooms, max occupancy, a canonical amenities list, a guest rating with its explicit scale, and a price (Airbnb and Vrbo search results may not include amenities or host; `get_listing` has them). So an agent can answer "what sleeps 4 with a pool near Split, hotel or apartment, whichever is cheaper" in one pass, instead of you running two integrations and reconciling them. `search_stays` accepts a `platforms[]` filter, so you can narrow to just rentals (Airbnb, Vrbo), just hotels (Google Hotels, Booking.com), or let both compete. `propertyType[]` is not applied on Airbnb search.
 
 **What data does it return?**
-Every tool returns the same `{ data, meta }` envelope. Property records carry identity (platform, native listing id, canonical URL), core facts (property type, bedrooms, bathrooms, max occupancy, geo), a guest rating with an explicit `ratingScale` so a 9-out-of-10 is never confused with a 4.5-out-of-5, a canonical amenities list unified across all four platforms, host details, full-resolution photo URLs, and pricing with nightly, total, nights and a fees breakdown. Availability returns per-day `available`, `minNights`, `checkIn`, `checkOut` and `bookable`. Reviews return rating on its native scale, title, text, author, date, trip type, language, owner response, and liked/disliked. The `meta` block always reports the request id, per-platform status and cache flags, pagination cursor, and any warnings, so you can tell a partial result from a complete one.
+Every tool returns the same `{ data, meta }` envelope. Property records carry identity (platform, native listing id, canonical URL), core facts (property type, bedrooms, bathrooms, max occupancy, geo), a guest rating with an explicit `ratingScale` so a 9-out-of-10 is never confused with a 4.5-out-of-5, a canonical amenities list, host details and full-resolution photo URLs (from `get_listing`; search results may leave them out), and pricing with nightly, total and nights (plus Booking.com tax amounts where Booking states them). Availability returns per-day `available`, `minNights`, `checkIn`, `checkOut` and `bookable`. Reviews return rating on its native scale, title, text, author, date, trip type, language, owner response, and liked/disliked. The `meta` block always reports the request id, per-platform status and cache flags, pagination cursor, and any warnings, so you can tell a partial result from a complete one.
 
 **How do I add it to Claude, ChatGPT or Cursor?**
 Claude Desktop and Claude Web: Settings, Connectors, Add custom connector, then paste `https://mcp.stayingapi.com/mcp` and complete the OAuth popup. Claude Code: `claude mcp add --transport http stayingapi https://mcp.stayingapi.com/mcp`, then run `/mcp` and authorize. ChatGPT: enable Developer Mode under Settings, Apps & Connectors, Advanced settings, then Settings, Connectors, Add MCP server, paste the same URL and complete the OAuth prompt. Cursor: use the one-click badge at the top of this README, or add `{"mcpServers":{"stayingapi":{"url":"https://mcp.stayingapi.com/mcp"}}}` to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` for just one. Any other MCP client works too - add the same URL as a Streamable HTTP server, and clients that support Dynamic Client Registration will negotiate OAuth without further configuration. Setup takes under a minute in every case, because the server is hosted: there is nothing to install, no runtime to manage, and no package to keep updated. Full per-client detail is in [Quick Install](#quick-install), and only configurations verified against the official docs are listed there, since a wrong config block costs you the one install attempt you get.
