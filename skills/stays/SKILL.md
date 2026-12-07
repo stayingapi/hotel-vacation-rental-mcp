@@ -54,7 +54,7 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 
 ### `check_availability`
 - `platform` (enum, required — single platform, not a fan-out tool).
-- `listingId` | `listingIds[]` | `url` (one required), `startDate` / `endDate` (required, window up to 365 days).
+- `listingId` | `listingIds[]` (Vrbo only, up to 12) | `url` (one required), `startDate` / `endDate` (required, window up to 365 days).
 - `onlyAvailable` (boolean) to return just bookable dates.
 - Reports per day: availability, minimum-night requirement, and whether check-in, check-out and booking are allowed.
 

@@ -312,12 +312,12 @@ Response (trimmed):
 
 ### 2. `check_availability`
 
-Day-by-day availability for a known listing (or a batch of listings) on one platform over a date window. Each day reports whether it is available, its minimum-night requirement, and whether check-in, check-out and booking are allowed.
+Day-by-day availability for a known listing on one platform over a date window (several listings in one call on Vrbo only, up to 12). Each day reports whether it is available, its minimum-night requirement, and whether check-in, check-out and booking are allowed.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `platform` | enum | yes | Single platform; not a fan-out tool |
-| `listingId` / `listingIds[]` / `url` | string | one of | A listing id, a batch of ids, or a full listing URL |
+| `listingId` / `listingIds[]` / `url` | string | one of | A listing id, a full listing URL, or `listingIds[]` (Vrbo only, up to 12 ids) |
 | `startDate` / `endDate` | date | yes | Not in the past; window up to 365 days |
 | `onlyAvailable` | boolean | no | If true, only bookable dates are returned |
 
