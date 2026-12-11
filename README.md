@@ -330,8 +330,8 @@ Response (trimmed):
       "platform": "airbnb",
       "listingId": "42307961",
       "dates": [
-        { "date": "2026-07-13", "available": true, "minNights": 7, "checkIn": true, "checkOut": false, "bookable": true },
-        { "date": "2026-07-14", "available": true, "minNights": 7, "checkIn": false, "checkOut": false, "bookable": true }
+        { "date": "2027-07-13", "available": true, "minNights": 7, "checkIn": true, "checkOut": false, "bookable": true },
+        { "date": "2027-07-14", "available": true, "minNights": 7, "checkIn": false, "checkOut": false, "bookable": true }
       ]
     }
   ],
@@ -419,8 +419,8 @@ Response (trimmed):
 {
   "data": {
     "property": "Hotel X, Sibenik",
-    "checkIn": "2026-07-13",
-    "checkOut": "2026-07-20",
+    "checkIn": "2027-07-13",
+    "checkOut": "2027-07-20",
     "currency": "EUR",
     "min": 2122,
     "median": 2151,
