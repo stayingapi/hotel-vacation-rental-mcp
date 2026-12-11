@@ -435,7 +435,7 @@ Response (trimmed):
 
 ### 6. `get_reviews`
 
-Normalized reviews for one listing on one platform (Airbnb, Booking.com or Vrbo), one page per call up to `limit`. **Native rating scales are preserved and echoed alongside each rating** (Airbnb and Vrbo use 5; Booking.com uses 10) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
+Normalized reviews for one listing on one platform (Airbnb, Booking.com or Vrbo), one page per call up to `limit`. **Native rating scales are preserved and echoed alongside each rating** (Airbnb uses 5 and Booking.com 10; Vrbo reviews carry no rating) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |

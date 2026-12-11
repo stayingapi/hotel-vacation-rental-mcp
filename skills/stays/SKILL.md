@@ -66,7 +66,7 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 ### `get_reviews`
 - `platform` (enum, required), `listingId` | `url` (one required).
 - `limit` (1–100, one page per call; no `cursor`), `language` (ISO-639-1), `minRating`, `sort` (`recent` | `rating_desc` | `rating_asc`).
-- **Native rating scales are preserved**: Airbnb, Vrbo and Google Hotels use 5; Booking.com uses 10. Reviews are available for Airbnb, Booking.com and Vrbo. Never compare a 9 with a 4.5; state the scale when you quote a rating.
+- **Native rating scales are preserved**: Airbnb and Google Hotels use 5 and Booking.com uses 10; a Vrbo rating comes with the scale Vrbo sends (Vrbo search results and reviews carry none). Reviews are available for Airbnb, Booking.com and Vrbo. Never compare a 9 with a 4.5; state the scale when you quote a rating.
 
 ### `get_job` — polling, always free
 - `jobId` (string, required).
