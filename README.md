@@ -509,12 +509,12 @@ Every call returns the same unified `{ data, meta }` envelope, whether the prope
 |---|---|
 | Identity | `id`, `platform`, `platformListingId`, canonical listing `url` |
 | Core facts | property type, bedrooms, bathrooms, max occupancy, geo (`lat`/`lng`/city/country) |
-| Ratings | `guestRating` with an explicit `ratingScale` (5 or 10, never silently rescaled), `reviewCount`, `starRating` |
-| Amenities | Canonical taxonomy (`pool`, `kitchen`, `air_conditioning`, `wifi`, ...) on every platform that lists amenities; Airbnb and Vrbo search results may not include them (use `get_listing`) |
+| Ratings | `guestRating` with an explicit `ratingScale` (5 or 10, never silently rescaled), `reviewCount`, `starRating`. Vrbo search results carry no guest rating |
+| Amenities | Canonical taxonomy (`pool`, `kitchen`, `air_conditioning`, `wifi`, ...) on every platform that lists amenities; Airbnb and Vrbo search results may not include them (use `get_listing`; on Vrbo the list can still be empty, and a `partial_details` warning says so) |
 | Price | `nightlyPrice`, `totalPrice`, `nights`, `currency`, and `fees` (Booking.com tax amounts where Booking states them; cleaning and service are not available today) |
 | Cross-platform compare | Per-site `offers[]` plus StayingAPI-computed `min` and `median` |
 | Availability | Day-by-day `available`, `minNights`, `checkIn`, `checkOut`, `bookable` |
-| Reviews | Rating on its native scale, title, text, author, date, trip type, language, owner response, liked/disliked |
+| Reviews | Rating on its native scale (Vrbo reviews carry none), title, text, author, date, trip type, language, owner response, liked/disliked |
 | Host & media | Host name and superhost flag from `get_listing` (search results may not include the host), full-resolution photo URLs |
 | Call metadata | `requestId`, per-platform status, cache flags, pagination block (one page per call), warnings |
 
