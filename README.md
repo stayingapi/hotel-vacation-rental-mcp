@@ -6,7 +6,7 @@
   </a>
 </p>
 
-<h1 align="center">Hotel &amp; Vacation Rental MCP - live prices, availability &amp; reviews across Booking.com, Airbnb, Vrbo &amp; Google Hotels</h1>
+<h1 align="center">Hotel &amp; Vacation Rental MCP - live prices &amp; availability across Booking.com, Airbnb, Vrbo &amp; Google Hotels, plus reviews from Booking.com, Airbnb &amp; Vrbo</h1>
 
 <p align="center">StayingAPI is a hotel and vacation rental data API for apps and AI agents.</p>
 

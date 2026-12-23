@@ -1,6 +1,6 @@
 ---
 name: stays
-description: Live hotel and vacation-rental data via the bundled StayingAPI MCP server — search, availability, real price quotes, cross-OTA price comparison and reviews across Airbnb, Booking.com, Vrbo and Google Hotels in one unified schema. Use when the user wants to find places to stay, check dates, compare what a property costs on different booking sites, or read reviews. Do not use for flights, or for accommodation mentioned only in passing.
+description: Live hotel and vacation-rental data via the bundled StayingAPI MCP server — search, availability, real price quotes and cross-OTA price comparison across Airbnb, Booking.com, Vrbo and Google Hotels, and reviews from Airbnb, Booking.com and Vrbo, in one unified schema. Use when the user wants to find places to stay, check dates, compare what a property costs on different booking sites, or read reviews. Do not use for flights, or for accommodation mentioned only in passing.
 license: MIT
 metadata:
   homepage: https://stayingapi.com
