@@ -167,18 +167,6 @@ https://mcp.stayingapi.com/mcp
 
 Claude runs the OAuth 2.1 sign-in for you in a browser popup, which links the connector to your StayingAPI account and its credit balance - **no API key needed.** The seven read-only tools then appear in your tool list.
 
-Prefer the desktop config file? Add to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "stayingapi": {
-      "url": "https://mcp.stayingapi.com/mcp"
-    }
-  }
-}
-```
-
 </details>
 
 <details>
