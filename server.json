@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "com.stayingapi/hotel-vacation-rental-mcp",
-  "title": "Hotel & Vacation Rental MCP - live prices across Booking.com, Airbnb, Vrbo & Google Hotels",
-  "description": "Hotel & rental prices: Booking.com, Airbnb, Vrbo, Google Hotels. Reviews: Booking.com, Airbnb, Vrbo.",
+  "title": "Hotel & Vacation Rental MCP - live prices across Booking.com, Airbnb, Vrbo, Google Hotels & Expedia",
+  "description": "Hotel and rental search, prices and availability: Booking.com, Airbnb, Vrbo, Google Hotels, Expedia",
   "version": "1.0.1",
   "repository": {
     "url": "https://github.com/stayingapi/hotel-vacation-rental-mcp",

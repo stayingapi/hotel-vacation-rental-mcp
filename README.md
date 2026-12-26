@@ -6,12 +6,12 @@
   </a>
 </p>
 
-<h1 align="center">Hotel &amp; Vacation Rental MCP - live prices &amp; availability across Booking.com, Airbnb, Vrbo &amp; Google Hotels, plus reviews from Booking.com, Airbnb &amp; Vrbo</h1>
+<h1 align="center">Hotel &amp; Vacation Rental MCP - live prices &amp; availability across Booking.com, Airbnb, Vrbo, Google Hotels &amp; Expedia, plus reviews from Booking.com, Airbnb, Vrbo &amp; Expedia</h1>
 
 <p align="center">StayingAPI is a hotel and vacation rental data API for apps and AI agents.</p>
 
 <p align="center">
-  <b>Search stays, compare prices across Booking.com, Airbnb, Vrbo and Google Hotels, and pull reviews by just asking your AI. One hosted MCP, 300 free credits to start, no card.</b><br/>
+  <b>Search stays, compare prices across Booking.com, Airbnb, Vrbo, Google Hotels and Expedia, and pull reviews by just asking your AI. One hosted MCP, 300 free credits to start, no card.</b><br/>
   Seven read-only tools - search, availability, listing detail, price, cross-OTA price compare, reviews, and job polling - for Claude, ChatGPT, Cursor, Claude Code, and any MCP client.
 </p>
 
@@ -29,7 +29,7 @@
 </p>
 
 > **4 booking platforms, one schema · 7 read-only tools · cross-OTA price compare · OAuth 2.1, no key pasted into the agent · 300 free credits to start, no card**
-> [StayingAPI](https://stayingapi.com) is an independent service for accommodation data. StayingAPI is not affiliated with, endorsed by, or sponsored by Airbnb, Booking.com, Vrbo, or Google Hotels. These are trademarks of their respective owners, used here descriptively to indicate the data sources StayingAPI's API and MCP server can query.
+> [StayingAPI](https://stayingapi.com) is an independent service for accommodation data. StayingAPI is not affiliated with, endorsed by, or sponsored by Airbnb, Booking.com, Vrbo, Expedia, or Google Hotels. These are trademarks of their respective owners, used here descriptively to indicate the data sources StayingAPI's API and MCP server can query.
 
 ---
 
@@ -116,7 +116,7 @@ cursor://anysphere.cursor-deeplink/mcp/install?name=stayingapi&config=eyJ1cmwiOi
 Find a 2-bedroom apartment in Split, Croatia for 12-15 June, 2 adults, under EUR 150 a night.
 ```
 
-One `search_stays` call returns Airbnb, Booking.com, Vrbo and Google Hotels merged into a single normalized list, each with its booking URL. **No API key to configure** — the first call opens an OAuth sign-in (free account, 300 credits, no card). Then the follow-ups that normally take twenty browser tabs:
+One `search_stays` call returns Airbnb, Booking.com, Vrbo and Google Hotels merged into a single normalized list, each with its booking URL, and Expedia as well when you name it in platforms. **No API key to configure** — the first call opens an OAuth sign-in (free account, 300 credits, no card). Then the follow-ups that normally take twenty browser tabs:
 
 ```txt
 Is that one cheaper on Booking or Airbnb?   → compare_prices (one call, every OTA)
@@ -335,7 +335,7 @@ Full normalized detail for one listing: amenities on a canonical taxonomy, photo
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` (not `google`: listing detail is not available for Google Hotels) |
+| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` \| `expedia` (not `google`: listing detail is not available for Google Hotels) |
 | `id` | string | yes | Platform-native listing id, verbatim from the source |
 | `checkIn` / `checkOut` | date | no | Presence embeds a best-effort live price |
 | `adults` / `children` / `childAges[]` / `currency` | mixed | no | Only used with dates |
@@ -364,7 +364,7 @@ Response (trimmed):
 
 ### 4. `get_price`
 
-A real price quote for one listing, for your dates and occupancy. Pass the platform-native id returned by `search_stays` (numeric on Airbnb and Vrbo, a slug string on Booking.com and Google Hotels) or a full listing URL. The response is always a real numeric price or a typed error - **never a different property's price**.
+A real price quote for one listing, for your dates and occupancy. Pass the platform-native id returned by `search_stays` (numeric on Airbnb, Vrbo and Expedia, a slug string on Booking.com and Google Hotels) or a full listing URL. The response is always a real numeric price or a typed error - **never a different property's price**.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -508,7 +508,7 @@ Every call returns the same unified `{ data, meta }` envelope, whether the prope
 | Host & media | Host name and superhost flag from `get_listing` (search results may not include the host), full-resolution photo URLs |
 | Call metadata | `requestId`, per-platform status, cache flags, pagination block (one page per call), warnings |
 
-**Coverage:** Booking.com, Airbnb, Vrbo and Google Hotels - hotels and short-term rentals in the same schema, so one integration covers both halves of the accommodation map.
+**Coverage:** Booking.com, Airbnb, Vrbo, Google Hotels and Expedia (search includes Expedia when platforms names it) - hotels and short-term rentals in the same schema, so one integration covers both halves of the accommodation map.
 
 ---
 
@@ -661,10 +661,10 @@ Registry manifests in this repo: [`server.json`](server.json) (MCP registry) · 
 ## FAQ
 
 **Is there an Airbnb or Booking.com API in 2026?**
-Not one you can sign up for and start using today. Airbnb has no open public API - access runs through its partner programs, which are aimed at approved software partners and property-management systems, not general developers. Booking.com's Demand API is similar: it requires a partner or affiliate agreement and an approval process before you get credentials. Vrbo sits inside Expedia Group's partner API program, and Google Hotels data flows through hotel partner feeds rather than a self-serve developer API. That gap is why "airbnb api" is one of the most-searched, least-served queries in travel tech. StayingAPI is the self-serve alternative: sign up, get a key with 300 free credits and no card, and query accommodation data across all four sources through one REST API or this MCP server, with every response normalized to the same schema.
+Not one you can sign up for and start using today. Airbnb has no open public API - access runs through its partner programs, which are aimed at approved software partners and property-management systems, not general developers. Booking.com's Demand API is similar: it requires a partner or affiliate agreement and an approval process before you get credentials. Vrbo sits inside Expedia Group's partner API program, and Google Hotels data flows through hotel partner feeds rather than a self-serve developer API. That gap is why "airbnb api" is one of the most-searched, least-served queries in travel tech. StayingAPI is the self-serve alternative: sign up, get a key with 300 free credits and no card, and query accommodation data across all five sources through one REST API or this MCP server, with every response normalized to the same schema.
 
 **What is a hotel or accommodation MCP?**
-A hotel or accommodation MCP is a Model Context Protocol server that exposes accommodation data as tools an AI agent can call directly: search stays, check day-by-day availability, fetch full listing detail, quote a real price for specific dates, compare that price across booking sites, and read normalized reviews. Instead of you copying results into a chat, the assistant fetches live data mid-conversation and reasons over it, which means it can chain steps on its own: search, then price the best candidate, then summarize its reviews. This one is hosted at `https://mcp.stayingapi.com/mcp`, speaks the Streamable HTTP transport, and exposes seven read-only tools covering Booking.com, Airbnb, Vrbo and Google Hotels in a single unified schema. It works with Claude, ChatGPT, Cursor, Claude Code and any other MCP client, and authenticates over OAuth 2.1, so no API key is ever pasted into the agent and nothing here can book, cancel or change a reservation.
+A hotel or accommodation MCP is a Model Context Protocol server that exposes accommodation data as tools an AI agent can call directly: search stays, check day-by-day availability, fetch full listing detail, quote a real price for specific dates, compare that price across booking sites, and read normalized reviews. Instead of you copying results into a chat, the assistant fetches live data mid-conversation and reasons over it, which means it can chain steps on its own: search, then price the best candidate, then summarize its reviews. This one is hosted at `https://mcp.stayingapi.com/mcp`, speaks the Streamable HTTP transport, and exposes seven read-only tools covering Booking.com, Airbnb, Vrbo, Google Hotels and Expedia in a single unified schema. It works with Claude, ChatGPT, Cursor, Claude Code and any other MCP client, and authenticates over OAuth 2.1, so no API key is ever pasted into the agent and nothing here can book, cancel or change a reservation.
 
 **What is the difference between the StayingAPI REST API and this MCP server?**
 They are two front doors to the same service, not two products. The REST API is for apps, backends and data pipelines: you send a bearer key, you get JSON, you control the loop. The MCP server is for AI assistants and agents: you add one URL, authorize once over OAuth 2.1, and the seven tools become things the model can call on its own. Underneath they are identical - the same validation, the same adapter and cache pipeline, the same unified schema, the same error taxonomy, and the **same single credit balance**. There is no separate MCP wallet or MCP pricing. The only real difference is rate limiting: REST is metered per key, MCP per user. Pick REST when you are writing the code, MCP when the model is.
@@ -687,8 +687,8 @@ Claude Desktop and Claude Web: Settings, Connectors, Add custom connector, then 
 **How much does it cost?**
 Signup gives you **300 free credits with no card**, and on the REST API `stay_test_` sandbox keys return deterministic fixtures at zero cost forever, so you can build and test the whole integration before spending anything. After that it is credit-based, with current per-call costs and plan pricing on the [pricing page](https://stayingapi.com/pricing) - this README deliberately carries no paid numbers so they can never go stale here. Three things are always free regardless of plan: failed, empty and blocked calls (`creditsCharged` is 0), `get_job` polling, and every REST sandbox call. MCP and REST draw on the **same single balance**, so adding the MCP server does not create a second bill. Live credit unlocks after you verify your account email; the sandbox works fully before that.
 
-**Is StayingAPI affiliated with Airbnb, Booking.com, Vrbo or Google Hotels?**
-No. StayingAPI is an independent service. **StayingAPI is not affiliated with, endorsed by, or sponsored by Airbnb, Booking.com, Vrbo, or Google Hotels. These are trademarks of their respective owners, used here descriptively to indicate the data sources StayingAPI's API and MCP server can query.** We are not a partner, a reseller, or an authorized integration of any booking platform, we hold no agreement with any of them, and none of them endorse, review or approve this project. Platform names appear throughout this README, in the `platforms[]` enum, and in tool parameters purely as descriptive labels for which data source a given call targets, in the same way a price-comparison tool names the shops it checks. StayingAPI does not book, cancel or modify reservations: all seven tools are strictly read-only, annotated `readOnlyHint: true`, and there are no write tools at all. If you need to actually reserve a stay, follow the canonical listing `url` returned with every property and book on that platform directly.
+**Is StayingAPI affiliated with Airbnb, Booking.com, Vrbo, Expedia or Google Hotels?**
+No. StayingAPI is an independent service. **StayingAPI is not affiliated with, endorsed by, or sponsored by Airbnb, Booking.com, Vrbo, Expedia, or Google Hotels. These are trademarks of their respective owners, used here descriptively to indicate the data sources StayingAPI's API and MCP server can query.** We are not a partner, a reseller, or an authorized integration of any booking platform, we hold no agreement with any of them, and none of them endorse, review or approve this project. Platform names appear throughout this README, in the `platforms[]` enum, and in tool parameters purely as descriptive labels for which data source a given call targets, in the same way a price-comparison tool names the shops it checks. StayingAPI does not book, cancel or modify reservations: all seven tools are strictly read-only, annotated `readOnlyHint: true`, and there are no write tools at all. If you need to actually reserve a stay, follow the canonical listing `url` returned with every property and book on that platform directly.
 
 ---
 

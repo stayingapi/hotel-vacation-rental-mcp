@@ -1,6 +1,6 @@
 ---
 name: stays
-description: Live hotel and vacation-rental data via the bundled StayingAPI MCP server — search, availability, real price quotes and cross-OTA price comparison across Airbnb, Booking.com, Vrbo and Google Hotels, and reviews from Airbnb, Booking.com and Vrbo, in one unified schema. Use when the user wants to find places to stay, check dates, compare what a property costs on different booking sites, or read reviews. Do not use for flights, or for accommodation mentioned only in passing.
+description: Live hotel and vacation-rental data via the bundled StayingAPI MCP server — search, availability, real price quotes and cross-OTA price comparison across Airbnb, Booking.com, Vrbo, Google Hotels and Expedia (search includes Expedia only when platforms names it), and reviews from Airbnb, Booking.com, Vrbo and Expedia, in one unified schema. Use when the user wants to find places to stay, check dates, compare what a property costs on different booking sites, or read reviews. Do not use for flights, or for accommodation mentioned only in passing.
 license: MIT
 metadata:
   homepage: https://stayingapi.com
@@ -9,7 +9,7 @@ metadata:
 
 # Hotels & vacation rentals (StayingAPI)
 
-This plugin bundles the hosted **`stayingapi` MCP server** (`https://mcp.stayingapi.com/mcp`). Its seven tools are the only data path — never scrape Airbnb, Booking.com, Vrbo or Google Hotels, and never call the REST API directly from this skill.
+This plugin bundles the hosted **`stayingapi` MCP server** (`https://mcp.stayingapi.com/mcp`). Its seven tools are the only data path — never scrape Airbnb, Booking.com, Vrbo, Google Hotels or Expedia, and never call the REST API directly from this skill.
 
 All seven tools are **read-only**. Nothing here can book, cancel or change a reservation. Always hand the user the listing `url` so they can complete a booking themselves.
 
@@ -46,7 +46,7 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 ### `get_price` — one real quote
 - `platform` (enum, required), `listingId` (string, required — native id from `search_stays.platformListingId`, or pass `url`).
 - `checkIn` / `checkOut` (required), `adults` / `children` / `childAges[]` / `currency`.
-- Always a real numeric price or a typed error — never a different property's price. Ids are platform-native: numeric on Airbnb and Vrbo, a slug on Booking.com and Google Hotels. Pass them verbatim.
+- Always a real numeric price or a typed error — never a different property's price. Ids are platform-native: numeric on Airbnb, Vrbo and Expedia, a slug on Booking.com and Google Hotels. Pass them verbatim.
 
 ### `compare_prices` — cross-OTA comparison
 - `name` | `googleHotelId` | `location` (one required), `checkIn` / `checkOut` (required), occupancy and `currency` optional.
@@ -66,7 +66,7 @@ All seven tools are **read-only**. Nothing here can book, cancel or change a res
 ### `get_reviews`
 - `platform` (enum, required), `listingId` | `url` (one required).
 - `limit` (1–100, one page per call; no `cursor`), `language` (ISO-639-1), `minRating`, `sort` (`recent` | `rating_desc` | `rating_asc`).
-- **Native rating scales are preserved**: Airbnb and Google Hotels use 5 and Booking.com uses 10; a Vrbo rating comes with the scale Vrbo sends (Vrbo search results and reviews carry none). Reviews are available for Airbnb, Booking.com and Vrbo. Never compare a 9 with a 4.5; state the scale when you quote a rating.
+- **Native rating scales are preserved**: Airbnb and Google Hotels use 5 and Booking.com uses 10; a Vrbo rating comes with the scale Vrbo sends (Vrbo search results and reviews carry none). Reviews are available for Airbnb, Booking.com, Vrbo and Expedia. Never compare a 9 with a 4.5; state the scale when you quote a rating.
 
 ### `get_job` — polling, always free
 - `jobId` (string, required).
