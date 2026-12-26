@@ -263,7 +263,7 @@ Discover properties across platforms by location, dates, occupancy and filters, 
 | `propertyType[]` | enum[] | no | `hotel` \| `apartment` \| `house` \| `villa` \| `cottage` \| `other`. Not applied on Airbnb search |
 | `amenities[]` | enum[] | no | Canonical amenity taxonomy. On Airbnb it is matched against the listing name only, so most Airbnb rows are dropped |
 | `minBedrooms` / `priceMin` / `priceMax` / `minGuestRating` | number | no | `priceMin` / `priceMax` filter the nightly price. `minGuestRating` is checked against each platform's own rating scale. Some filters are passed to the platform rather than re-checked |
-| `platforms[]` | enum[] | no | `airbnb` \| `booking` \| `vrbo` \| `google`; drives fan-out |
+| `platforms[]` | enum[] | no | `airbnb` \| `booking` \| `vrbo` \| `google` \| `expedia`; drives fan-out (left out, it asks the first four; Expedia only when named) |
 | `limit` / `sort` / `currency` | mixed | no | `limit` 1-40 per platform, one page per call (a `cursor` is refused); `sort` = `recommended` \| `price_asc` \| `price_desc` \| `rating_desc` |
 
 Response (trimmed):
@@ -368,7 +368,7 @@ A real price quote for one listing, for your dates and occupancy. Pass the platf
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` \| `google` |
+| `platform` | enum | yes | `vrbo` \| `booking` \| `airbnb` \| `google` \| `expedia` |
 | `listingId` | string | yes | Native id from `search_stays.platformListingId`, or pass `url` |
 | `checkIn` / `checkOut` | date | yes | `YYYY-MM-DD`; `checkOut` after `checkIn` |
 | `adults` / `children` / `childAges[]` / `currency` | mixed | no | ISO-4217 currency, passed through and echoed |
@@ -425,7 +425,7 @@ Response (trimmed):
 
 ### 6. `get_reviews`
 
-Normalized reviews for one listing on one platform (Airbnb, Booking.com or Vrbo), one page per call up to `limit`. **Native rating scales are preserved and echoed alongside each rating** (Airbnb uses 5 and Booking.com 10; Vrbo reviews carry no rating) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
+Normalized reviews for one listing on one platform (Airbnb, Booking.com, Vrbo or Expedia), one page per call up to `limit`. **Native rating scales are preserved and echoed alongside each rating** (Airbnb uses 5, Booking.com and Expedia 10; Vrbo reviews carry no rating) and never silently rescaled, so a 9 and a 4.5 are not accidentally compared.
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -661,7 +661,7 @@ Registry manifests in this repo: [`server.json`](server.json) (MCP registry) · 
 ## FAQ
 
 **Is there an Airbnb or Booking.com API in 2026?**
-Not one you can sign up for and start using today. Airbnb has no open public API - access runs through its partner programs, which are aimed at approved software partners and property-management systems, not general developers. Booking.com's Demand API is similar: it requires a partner or affiliate agreement and an approval process before you get credentials. Vrbo sits inside Expedia Group's partner API program, and Google Hotels data flows through hotel partner feeds rather than a self-serve developer API. That gap is why "airbnb api" is one of the most-searched, least-served queries in travel tech. StayingAPI is the self-serve alternative: sign up, get a key with 300 free credits and no card, and query accommodation data across all five sources through one REST API or this MCP server, with every response normalized to the same schema.
+Not one you can sign up for and start using today. Airbnb has no open public API - access runs through its partner programs, which are aimed at approved software partners and property-management systems, not general developers. Booking.com's Demand API is similar: it requires a partner or affiliate agreement and an approval process before you get credentials. Vrbo sits inside Expedia Group's partner API program, and Google Hotels data flows through hotel partner feeds rather than a self-serve developer API. That gap is why "airbnb api" is one of the most-searched, least-served queries in travel tech. StayingAPI is the self-serve alternative: sign up, get a key with 300 free credits and no card, and query accommodation data across all five platforms through one REST API or this MCP server, with every response normalized to the same schema.
 
 **What is a hotel or accommodation MCP?**
 A hotel or accommodation MCP is a Model Context Protocol server that exposes accommodation data as tools an AI agent can call directly: search stays, check day-by-day availability, fetch full listing detail, quote a real price for specific dates, compare that price across booking sites, and read normalized reviews. Instead of you copying results into a chat, the assistant fetches live data mid-conversation and reasons over it, which means it can chain steps on its own: search, then price the best candidate, then summarize its reviews. This one is hosted at `https://mcp.stayingapi.com/mcp`, speaks the Streamable HTTP transport, and exposes seven read-only tools covering Booking.com, Airbnb, Vrbo, Google Hotels and Expedia in a single unified schema. It works with Claude, ChatGPT, Cursor, Claude Code and any other MCP client, and authenticates over OAuth 2.1, so no API key is ever pasted into the agent and nothing here can book, cancel or change a reservation.
