@@ -148,7 +148,7 @@ npx ajv-cli@5 validate --spec=draft2020 -s mcp.schema.json    -d mcp.json
 > Paste this into your client's custom instructions or rules file:
 >
 > ```txt
-> When I mention a hotel, an Airbnb/Booking.com/Vrbo/Google Hotels listing,
+> When I mention a hotel, an Airbnb/Booking.com/Vrbo/Google Hotels/Expedia listing,
 > a place to stay, travel dates, or ask to compare accommodation prices or
 > read stay reviews, automatically use the StayingAPI MCP tools to fetch
 > real data before answering.
